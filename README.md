@@ -29,7 +29,8 @@ Copiá `.env.example` a `.env` y completá:
 - `ANTI_RAID_THRESHOLD`: cantidad de entradas humanas en 60 segundos que genera alerta (no banea).
 - `ANTI_NUKE_THRESHOLD`, `ANTI_NUKE_WINDOW_SECONDS` y `ANTI_ALT_ACCOUNT_AGE_DAYS`: umbrales de alertas preventivas ante acciones destructivas en ráfaga y cuentas nuevas.
 - `AUTOMOD_MENTION_LIMIT`, `AUTOMOD_SPAM_LIMIT`, `AUTOMOD_BLOCKED_TERMS`.
-- `ACTIVITY_UPDATE_SECONDS`: intervalo de actualización de la presencia.\n- `AI_GUARD_ENABLED=true`, `OPENAI_API_KEY`, `AI_GUARD_MODEL` y `AI_GUARD_CONFIDENCE`: activan el análisis visual y textual opcional de estafas; requiere una API key de OpenAI con facturación configurada.
+- `ACTIVITY_UPDATE_SECONDS`: intervalo de actualización de la presencia.
+- `AI_GUARD_ENABLED=true`, `OPENAI_API_KEY`, `AI_GUARD_MODEL` y `AI_GUARD_CONFIDENCE`: activan el análisis visual y textual opcional de estafas; requiere una API key de OpenAI con facturación configurada.
 
 Nunca publiques el archivo `.env` ni compartas el token.
 
@@ -59,7 +60,10 @@ Las pruebas automatizadas simulan las reglas de Anti-Raid y AutoMod sin conectar
 - Anti-Raid alerta sobre una posible entrada masiva; no ejecuta baneos masivos.
 - Anti-Nuke preventivo alerta sobre ráfagas de eliminaciones de canales/roles y baneos; no bloquea ni sanciona automáticamente.
 - Anti-Alt solo marca cuentas muy recientes para revisión humana; la antigüedad por sí sola no implica abuso.
-- AutoMod puede borrar spam, exceso de menciones, invitaciones y términos configurados.\n- Alpha AI Guard puede analizar imágenes adjuntas y mensajes con señales de sorteos sospechosos/enlaces; busca phishing, falsos sorteos (incluida suplantación de MrBeast), robo de cuentas, malware y spam visual. Solo elimina mensajes con riesgo alto, categoría explícita y confianza igual o superior al umbral; nunca banea ni sanciona al usuario.\n- Para usar IA, activá `AI_GUARD_ENABLED=true` y agregá `OPENAI_API_KEY` al `.env`. Si no hay clave, el resto del bot sigue funcionando y AI Guard queda inactivo.\n- **Privacidad:** al activar AI Guard, el texto y las imágenes relevantes se envían a la API de OpenAI para analizarlos. No actives la función si no aceptás ese tratamiento; no se envían mensajes de usuarios exentos (Administrator/Manage Messages).
+- AutoMod puede borrar spam, exceso de menciones, invitaciones y términos configurados.
+- Alpha AI Guard puede analizar imágenes adjuntas y mensajes con señales de sorteos sospechosos/enlaces; busca phishing, falsos sorteos (incluida suplantación de MrBeast), robo de cuentas, malware y spam visual. Solo elimina mensajes con riesgo alto, categoría explícita y confianza igual o superior al umbral; nunca banea ni sanciona al usuario.
+- Para usar IA, activá `AI_GUARD_ENABLED=true` y agregá `OPENAI_API_KEY` al `.env`. Si no hay clave, el resto del bot sigue funcionando y AI Guard queda inactivo.
+- **Privacidad:** al activar AI Guard, el texto y las imágenes relevantes se envían a la API de OpenAI para analizarlos. No actives la función si no aceptás ese tratamiento; no se envían mensajes de usuarios exentos (Administrator/Manage Messages).
 - El personal con Administrator o Manage Messages queda exento de AutoMod.
 - Las acciones de moderación respetan jerarquía de roles y protegen al dueño del servidor y al propio moderador.
 - Las alertas dependen de que el bot tenga acceso y permisos en el canal configurado.
@@ -75,4 +79,8 @@ Las pruebas automatizadas simulan las reglas de Anti-Raid y AutoMod sin conectar
 
 Alpha Sentinel informa sobre eventos de riesgo y no ejecuta acciones anti-nuke destructivas. Lockdown, sanciones automáticas, IA con autoridad de moderación, backups remotos y el panel web Alpha Control requieren configuración, pruebas y controles de autorización independientes; no se activan silenciosamente.
 
-## Alpha AI Guard\n\nEl detector opcional usa visión y análisis de texto para revisar imágenes adjuntas y mensajes que aparenten sorteos/enlaces sospechosos. Busca señales observables de phishing, falsos giveaways, suplantación de creadores o marcas, malware y spam visual. Las detecciones de riesgo alto se eliminan si el bot tiene permiso y generan una alerta para revisión del staff. No ejecuta bans, timeouts ni otras sanciones.\n\nLa IA puede equivocarse; el umbral por defecto es 88% y se limita el análisis por usuario para controlar costos. El contenido analizado se transmite a OpenAI. La función queda apagada por defecto y requiere `AI_GUARD_ENABLED=true` y `OPENAI_API_KEY`.\n
+## Alpha AI Guard
+
+El detector opcional usa visión y análisis de texto para revisar imágenes adjuntas y mensajes que aparenten sorteos/enlaces sospechosos. Busca señales observables de phishing, falsos giveaways, suplantación de creadores o marcas, malware y spam visual. Las detecciones de riesgo alto se eliminan si el bot tiene permiso y generan una alerta para revisión del staff. No ejecuta bans, timeouts ni otras sanciones.
+
+La IA puede equivocarse; el umbral por defecto es 88% y se limita el análisis por usuario para controlar costos. El contenido analizado se transmite a OpenAI. La función queda apagada por defecto y requiere `AI_GUARD_ENABLED=true` y `OPENAI_API_KEY`.
