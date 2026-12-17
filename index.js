@@ -1,4 +1,5 @@
 require('dotenv').config();
+const { attachAlphaSystems } = require('./src/alpha-systems');
 const fs = require('fs');
 const path = require('path');
 const {
@@ -43,6 +44,8 @@ const client = new Client({
     GatewayIntentBits.GuildMembers, // privilegiado: activalo en el portal de developers
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.GuildMessageReactions,
+    GatewayIntentBits.GuildPresences, // privilegiado: habilitar en Developer Portal
+    GatewayIntentBits.MessageContent, // privilegiado: necesario para AutoModeración por contenido
   ],
   partials: [Partials.Message, Partials.Channel, Partials.Reaction],
 });
@@ -286,5 +289,7 @@ async function handleReaction(reaction, user, add) {
 
 client.on(Events.MessageReactionAdd, (r, u) => handleReaction(r, u, true));
 client.on(Events.MessageReactionRemove, (r, u) => handleReaction(r, u, false));
+
+attachAlphaSystems(client);
 
 client.login(TOKEN);
