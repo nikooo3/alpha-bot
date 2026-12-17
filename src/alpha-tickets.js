@@ -60,6 +60,12 @@ async function ensurePanel(client, guild) {
     CreatePublicThreads: false,
     CreatePrivateThreads: false,
   });
+  // Evita que permisos heredados de roles habiliten mensajes en el panel.
+  // El overwrite individual del bot, aplicado abajo, mantiene su capacidad de publicar.
+  for (const role of guild.roles.cache.values()) {
+    if (role.id === guild.id) continue;
+    await channel.permissionOverwrites.edit(role.id, { SendMessages: false });
+  }
   await channel.permissionOverwrites.edit(client.user.id, {
     ViewChannel: true,
     ReadMessageHistory: true,
