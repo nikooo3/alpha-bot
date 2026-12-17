@@ -2,6 +2,7 @@ require('dotenv').config();
 const { attachAlphaSystems } = require('./src/alpha-systems');
 const { attachTicketSystem } = require('./src/alpha-tickets');
 const { buildModerationCommands, attachModerationSystem } = require('./src/alpha-moderation');
+const { attachAiGuard } = require('./src/alpha-ai-guard');
 const fs = require('fs');
 const path = require('path');
 const {
