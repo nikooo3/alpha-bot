@@ -66,10 +66,11 @@ function attachAlphaSystems(client) {
     try {
       const guild = await c.guilds.fetch(process.env.GUILD_ID);
       const existing = await guild.commands.fetch();
-      const merged = [...existing.values()]
-        .filter((command) => !extraCommands.some((extra) => extra.name === command.name))
-        .map((command) => command.toJSON());
-      await guild.commands.set([...merged, ...extraCommands]);
+      for (const command of extraCommands) {
+        if (!existing.some((registered) => registered.name === command.name)) {
+          await guild.commands.create(command);
+        }
+      }
     } catch (error) {
       console.error('[ALPHA] No se pudieron registrar los comandos extra:', error);
     }
@@ -120,6 +121,34 @@ function attachAlphaSystems(client) {
       ).catch(console.error);
       setTimeout(() => warnedRaidGuilds.delete(member.guild.id), JOIN_WINDOW_MS).unref?.();
     }
+  });
+
+  client.on(Events.ChannelDelete, async (channel) => {
+    if (!channel.guild) return;
+    await alert(
+      channel.guild,
+      '⚠️ Canal eliminado',
+      `Se eliminó el canal ${channel.name || channel.id}. Revisá el registro de auditoría para confirmar quién realizó la acción.`,
+      0xe04444
+    ).catch(console.error);
+  });
+
+  client.on(Events.GuildRoleDelete, async (role) => {
+    await alert(
+      role.guild,
+      '⚠️ Rol eliminado',
+      `Se eliminó el rol ${role.name} (${role.id}). Si no fue una acción autorizada, revisá los permisos del servidor.`,
+      0xe04444
+    ).catch(console.error);
+  });
+
+  client.on(Events.GuildBanAdd, async (ban) => {
+    await alert(
+      ban.guild,
+      '🔨 Usuario baneado',
+      `Se baneó a ${ban.user.tag} (${ban.user.id}). Si se producen varios baneos seguidos, puede tratarse de una acción de riesgo.`,
+      0xe0a33a
+    ).catch(console.error);
   });
 
   client.on(Events.MessageCreate, async (message) => {
