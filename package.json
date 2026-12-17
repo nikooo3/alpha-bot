@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "check": "node --check index.js && node --check src/alpha-systems.js && node --check src/alpha-policy.js && node --check src/alpha-tickets.js && node --check src/alpha-moderation.js",
+    "check": "node --check index.js && node --check src/alpha-systems.js && node --check src/alpha-policy.js && node --check src/alpha-tickets.js && node --check src/alpha-moderation.js && node --check src/alpha-ai-guard.js",
     "test": "node --test"
   },
   "dependencies": {
