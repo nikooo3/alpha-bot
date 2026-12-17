@@ -15,7 +15,7 @@ function classifyMessage({ content = '', mentionCount = 0, recentMessageCount = 
   const text = String(content).toLowerCase();
   if (recentMessageCount >= spamLimit) return 'spam de mensajes';
   if (mentionCount >= mentionLimit || /@everyone|@here/i.test(content)) return 'exceso de menciones';
-  if (/discord\\.gg\\/[\\w-]+|discord\\.com\\/invite\\/[\\w-]+/i.test(content)) return 'invitación de Discord';
+  if (/discord\.gg\/[\w-]+|discord\.com\/invite\/[\w-]+/i.test(content)) return 'invitación de Discord';
   if (blockedTerms.some((term) => String(term).trim() && text.includes(String(term).trim().toLowerCase()))) return 'término bloqueado';
   return null;
 }
