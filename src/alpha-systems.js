@@ -13,6 +13,7 @@ const RAID_THRESHOLD = 8;
 const raidJoins = new Map();
 const messageBuckets = new Map();
 const warnedRaidGuilds = new Set();
+const automodCooldowns = new Map();
 
 function configNumber(name, fallback, min, max) {
   const value = Number(process.env[name]);
@@ -159,6 +160,9 @@ function attachAlphaSystems(client) {
     const recent = (messageBuckets.get(key) || []).filter((time) => now - time < 7000);
     recent.push(now);
     messageBuckets.set(key, recent);
+    for (const [bucketKey, timestamps] of messageBuckets) {
+      if (!timestamps.length || now - timestamps[timestamps.length - 1] > 60_000) messageBuckets.delete(bucketKey);
+    }
 
     const mentionLimit = configNumber('AUTOMOD_MENTION_LIMIT', 6, 2, 30);
     const spamLimit = configNumber('AUTOMOD_SPAM_LIMIT', 6, 3, 20);
@@ -174,6 +178,13 @@ function attachAlphaSystems(client) {
     else if (blockedTerms.some((term) => content.toLowerCase().includes(term))) reason = 'término bloqueado';
 
     if (!reason) return;
+    const cooldownKey = key;
+    const lastAction = automodCooldowns.get(cooldownKey) || 0;
+    if (now - lastAction < 15_000) return;
+    automodCooldowns.set(cooldownKey, now);
+    for (const [userKey, timestamp] of automodCooldowns) {
+      if (now - timestamp > 60_000) automodCooldowns.delete(userKey);
+    }
     try {
       if (message.deletable) await message.delete();
       await alert(
