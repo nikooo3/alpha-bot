@@ -199,6 +199,9 @@ client.on(Events.InteractionCreate, async (interaction) => {
         const messageId = interaction.options.getString('mensaje_id');
         const emojiInput = interaction.options.getString('emoji').trim();
         const role = interaction.options.getRole('rol');
+        if (role.id === interaction.guild.id || role.managed || !role.editable) {
+          return interaction.reply({ content: 'No puedo asignar ese rol: es @everyone, administrado por una integración o está por encima del rol del bot.', flags: MessageFlags.Ephemeral });
+        }
 
         const message = await interaction.channel.messages.fetch(messageId).catch(() => null);
         if (!message) {
@@ -239,8 +242,8 @@ client.on(Events.InteractionCreate, async (interaction) => {
       case 'kick': {
         const target = interaction.options.getMember('usuario');
         const reason = interaction.options.getString('razon') ?? 'Sin razón';
-        if (!target?.kickable) {
-          return interaction.reply({ content: 'No puedo expulsar a ese usuario (rol más alto o no está en el server).', flags: MessageFlags.Ephemeral });
+        if (!target?.kickable || target.id === interaction.user.id || target.id === interaction.guild.ownerId || target.roles.highest.comparePositionTo(interaction.member.roles.highest) >= 0) {
+          return interaction.reply({ content: 'No puedo expulsar a ese usuario: revisá que esté por debajo de tu rol y del bot, y que no seas vos ni el dueño.', flags: MessageFlags.Ephemeral });
         }
         await target.kick(`${reason} | por ${interaction.user.tag}`);
         return interaction.reply(`👢 **${target.user.tag}** fue expulsado. Razón: ${reason}`);
@@ -250,8 +253,11 @@ client.on(Events.InteractionCreate, async (interaction) => {
         const user = interaction.options.getUser('usuario');
         const reason = interaction.options.getString('razon') ?? 'Sin razón';
         const target = interaction.options.getMember('usuario');
-        if (target && !target.bannable) {
-          return interaction.reply({ content: 'No puedo banear a ese usuario (rol más alto).', flags: MessageFlags.Ephemeral });
+        if (target && (!target.bannable || target.id === interaction.user.id || target.id === interaction.guild.ownerId || target.roles.highest.comparePositionTo(interaction.member.roles.highest) >= 0)) {
+          return interaction.reply({ content: 'No puedo banear a ese usuario: revisá que esté por debajo de tu rol y del bot, y que no seas vos ni el dueño.', flags: MessageFlags.Ephemeral });
+        }
+        if (user.id === interaction.user.id || user.id === interaction.guild.ownerId) {
+          return interaction.reply({ content: 'No podés banearte a vos mismo ni al dueño del servidor.', flags: MessageFlags.Ephemeral });
         }
         await interaction.guild.members.ban(user, { reason: `${reason} | por ${interaction.user.tag}` });
         return interaction.reply(`🔨 **${user.tag}** fue baneado. Razón: ${reason}`);
@@ -261,8 +267,8 @@ client.on(Events.InteractionCreate, async (interaction) => {
         const target = interaction.options.getMember('usuario');
         const minutes = interaction.options.getInteger('minutos');
         const reason = interaction.options.getString('razon') ?? 'Sin razón';
-        if (!target?.moderatable) {
-          return interaction.reply({ content: 'No puedo silenciar a ese usuario.', flags: MessageFlags.Ephemeral });
+        if (!target?.moderatable || target.id === interaction.user.id || target.id === interaction.guild.ownerId || target.roles.highest.comparePositionTo(interaction.member.roles.highest) >= 0) {
+          return interaction.reply({ content: 'No puedo silenciar a ese usuario: revisá que esté por debajo de tu rol y del bot, y que no seas vos ni el dueño.', flags: MessageFlags.Ephemeral });
         }
         await target.timeout(minutes * 60 * 1000, `${reason} | por ${interaction.user.tag}`);
         return interaction.reply(`🔇 **${target.user.tag}** silenciado por ${minutes} min. Razón: ${reason}`);
