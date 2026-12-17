@@ -24,7 +24,7 @@ Invitalo con los permisos mínimos que necesite: View Channels, Send Messages, E
 ## Configuración
 
 Copiá `.env.example` a `.env` y completá:
-- `TOKEN`, `GUILD_ID`, `WELCOME_CHANNEL_ID`, `MEMBER_ROLE_ID` y `TICKETS_CATEGORY_ID` (por defecto: categoría de soporte indicada para Alpha Hub).
+- `TOKEN`, `GUILD_ID`, `WELCOME_CHANNEL_ID`, `MEMBER_ROLE_ID`, `TICKETS_PANEL_CHANNEL_ID` (canal existente donde se publica el panel) y `TICKETS_CATEGORY_ID` (categoría donde se crean los tickets privados).
 - `SECURITY_LOG_CHANNEL_ID` para alertas. Si queda vacío, se intenta usar el canal del sistema.
 - `ANTI_RAID_THRESHOLD`: cantidad de entradas humanas en 60 segundos que genera alerta (no banea).
 - `AUTOMOD_MENTION_LIMIT`, `AUTOMOD_SPAM_LIMIT`, `AUTOMOD_BLOCKED_TERMS`.
@@ -34,7 +34,7 @@ Nunca publiques el archivo `.env` ni compartas el token.
 
 ## Tickets de soporte y feedback
 
-Al iniciar, Alpha Bot crea (si no existe) el canal `🎫・abrir-ticket` dentro de `TICKETS_CATEGORY_ID` y publica un panel con reacción 🎫. El panel permite leer y reaccionar, pero no enviar mensajes. Cada reacción válida crea un canal privado para la persona, el dueño, el bot y los roles que tengan permisos de administración/moderación. Si ya hay un ticket abierto para esa persona, no se crea otro. El botón **Cerrar conversación** permite al usuario que abrió el ticket, al staff autorizado o al dueño cerrarlo; el bot avisa y elimina el canal a los 5 segundos. El bot necesita Manage Channels, View Channel, Send Messages, Embed Links, Add Reactions y Read Message History.
+Al iniciar, Alpha Bot publica el panel con reacción 🎫 en el canal existente indicado por `TICKETS_PANEL_CHANNEL_ID` (por defecto, el canal de soporte de Alpha Hub). No crea un canal de panel nuevo. El panel permite a los miembros leer y reaccionar, pero no enviar mensajes. Cada reacción válida crea un canal privado para la persona, el dueño, el bot y los roles que tengan permisos de administración/moderación. Si ya hay un ticket abierto para esa persona, no se crea otro. El botón **Cerrar conversación** permite al usuario que abrió el ticket, al staff autorizado o al dueño cerrarlo; el bot avisa y elimina el canal a los 5 segundos. El bot necesita Manage Channels, View Channel, Send Messages, Embed Links, Add Reactions y Read Message History.
 
 ## Comandos
 
