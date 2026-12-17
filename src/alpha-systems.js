@@ -59,7 +59,15 @@ function attachAlphaSystems(client) {
         const guild = c.guilds.cache.get(process.env.GUILD_ID);
         if (!guild) return;
 
-        // Reutiliza el enlace permanente del servidor; si no existe, crea uno sin caducidad ni límite de usos.
+        // Actualiza presencias para mostrar únicamente miembros humanos conectados.
+        await guild.members.fetch({ withPresences: true });
+        const connectedUsers = guild.members.cache.filter(
+          (member) => !member.user.bot &&
+            member.presence &&
+            member.presence.status !== 'offline'
+        ).size;
+
+        // Reutiliza la invitación personalizada o crea una permanente.
         let inviteUrl = guild.vanityURLCode
           ? `https://discord.gg/${guild.vanityURLCode}`
           : null;
@@ -79,27 +87,26 @@ function attachAlphaSystems(client) {
               maxAge: 0,
               maxUses: 0,
               unique: false,
-              reason: 'Enlace permanente para la actividad de Alpha Bot',
+              reason: 'Enlace permanente para la actividad de Alpha Hub',
             });
             inviteUrl = invite.url;
           }
         }
 
-        const inviteLabel = inviteUrl
-          ? `Entrá: ${inviteUrl.replace('https://', '')}`
-          : 'Invitaciones: revisá el perfil del servidor';
-
+        // Discord genera su botón nativo de actividad ("Ver") usando la URL.
+        // La API de presencia de bots no permite personalizar el texto ni el color de ese botón.
         c.user.setPresence({
           activities: [{
-            name: 'Servidor Alpha Hub',
-            type: ActivityType.Playing,
-            state: inviteLabel,
+            name: `${connectedUsers.toLocaleString('es')} usuarios conectados`,
+            type: ActivityType.Streaming,
+            url: inviteUrl || 'https://discord.com',
+            state: 'ALPHA CORE  //  Comunidad activa • Uníte a Alpha Hub',
           }],
           status: 'online',
         });
       } catch (error) {
         console.error('[ALPHA ACTIVITY] No se pudo actualizar la actividad:', error.message);
-        c.user.setActivity('Servidor Alpha Hub', { type: ActivityType.Playing });
+        c.user.setActivity('ALPHA CORE  //  Alpha Hub', { type: ActivityType.Playing });
       }
     };
 
