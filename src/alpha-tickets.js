@@ -13,7 +13,7 @@ const {
 
 const CATEGORY_ID = process.env.TICKETS_CATEGORY_ID || '1497809354743742604';
 const PANEL_CHANNEL_ID = process.env.TICKETS_PANEL_CHANNEL_ID || '1583016730660307045';
-const PANEL_TITLE = 'Soporte y feedback • Alpha Hub';
+const PANEL_TITLE = '🎫・SOPORTE Y AYUDA';
 const OPEN_BUTTON_ID = 'alpha_ticket_open';
 const CLOSE_BUTTON_ID = 'alpha_ticket_close';
 const STAFF_FLAGS = [
@@ -128,6 +128,7 @@ async function ensurePanel(client, guild) {
 }
 
 async function createTicket(interaction) {
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const guild = interaction.guild;
   const user = interaction.user;
   if (!guild || !panelChannelId || interaction.channelId !== panelChannelId || interaction.message.id !== panelMessageId) return;
@@ -141,13 +142,13 @@ async function createTicket(interaction) {
     channel.topic?.includes('alpha-ticket-owner=' + user.id)
   );
   if (existing) {
-    await interaction.reply({ content: 'Ya tenés un ticket abierto en Alpha Hub: ' + existing.toString(), flags: MessageFlags.Ephemeral });
+    await interaction.editReply({ content: 'Ya tenés un ticket abierto en Alpha Hub: ' + existing.toString() });
     return;
   }
 
   const member = await guild.members.fetch(user.id).catch(() => null);
   if (!member) {
-    await interaction.reply({ content: 'No pude verificar tu usuario en el servidor. Probá nuevamente.', flags: MessageFlags.Ephemeral });
+    await interaction.editReply({ content: 'No pude verificar tu usuario en el servidor. Probá nuevamente.' });
     return;
   }
 
@@ -230,7 +231,7 @@ async function createTicket(interaction) {
   );
 
   await channel.send({ content: member.toString(), embeds: [embed], components: [row] });
-  await interaction.reply({ content: '✅ Tu ticket está listo: ' + channel.toString(), flags: MessageFlags.Ephemeral });
+  await interaction.editReply({ content: '✅ Tu ticket está listo: ' + channel.toString() });
 }
 
 function attachTicketSystem(client) {
