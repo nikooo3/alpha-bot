@@ -1,5 +1,6 @@
 require('dotenv').config();
 const { attachAlphaSystems } = require('./src/alpha-systems');
+const { attachAlphaControl, ticketCommand } = require('./src/alpha-control');
 const fs = require('fs');
 const path = require('path');
 const {
@@ -111,6 +112,7 @@ const commands = [
     .addIntegerOption((o) =>
       o.setName('cantidad').setDescription('Cantidad (1-100)').setMinValue(1).setMaxValue(100).setRequired(true))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
+  ticketCommand,
 ].map((c) => c.toJSON());
 
 // ---------- Ready ----------
@@ -208,7 +210,6 @@ client.on(Events.InteractionCreate, async (interaction) => {
           return interaction.reply({ content: 'No encontré ese mensaje en este canal.', flags: MessageFlags.Ephemeral });
         }
 
-        // Soporta emoji unicode o custom (<:nombre:id>)
         const custom = emojiInput.match(/<a?:\w+:(\d+)>/);
         const key = custom ? custom[1] : emojiInput;
 
@@ -310,5 +311,6 @@ client.on(Events.MessageReactionAdd, (r, u) => handleReaction(r, u, true));
 client.on(Events.MessageReactionRemove, (r, u) => handleReaction(r, u, false));
 
 attachAlphaSystems(client);
+attachAlphaControl(client);
 
 client.login(TOKEN);
