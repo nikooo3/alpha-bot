@@ -115,7 +115,7 @@ const commands = [
 
 // ---------- Ready ----------
 client.once(Events.ClientReady, async (c) => {
-  console.log(`Alpha Bot conectado como ${c.user.tag} (actualización del bot aplicada; ¡probala!)`);
+  console.log('Actualización del bot completada.');
   try {
     const guild = await c.guilds.fetch(GUILD_ID);
     await guild.commands.set(commands);
