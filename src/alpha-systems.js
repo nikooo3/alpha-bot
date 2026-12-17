@@ -59,54 +59,25 @@ function attachAlphaSystems(client) {
         const guild = c.guilds.cache.get(process.env.GUILD_ID);
         if (!guild) return;
 
-        // Actualiza presencias para mostrar únicamente miembros humanos conectados.
+        // Presencias humanas activas, igual que el contador anterior.
         await guild.members.fetch({ withPresences: true });
-        const connectedUsers = guild.members.cache.filter(
+        const online = guild.members.cache.filter(
           (member) => !member.user.bot &&
             member.presence &&
             member.presence.status !== 'offline'
         ).size;
 
-        // Reutiliza la invitación personalizada o crea una permanente.
-        let inviteUrl = guild.vanityURLCode
-          ? `https://discord.gg/${guild.vanityURLCode}`
-          : null;
-
-        if (!inviteUrl) {
-          const me = guild.members.me || await guild.members.fetchMe();
-          const inviteChannel = guild.systemChannel?.type === 0 &&
-            guild.systemChannel.permissionsFor(me)?.has(PermissionFlagsBits.CreateInstantInvite)
-            ? guild.systemChannel
-            : guild.channels.cache.find((channel) =>
-                channel.type === 0 &&
-                channel.permissionsFor(me)?.has(PermissionFlagsBits.CreateInstantInvite)
-              );
-
-          if (inviteChannel) {
-            const invite = await inviteChannel.createInvite({
-              maxAge: 0,
-              maxUses: 0,
-              unique: false,
-              reason: 'Enlace permanente para la actividad de Alpha Hub',
-            });
-            inviteUrl = invite.url;
-          }
-        }
-
-        // Discord genera su botón nativo de actividad ("Ver") usando la URL.
-        // La API de presencia de bots no permite personalizar el texto ni el color de ese botón.
         c.user.setPresence({
           activities: [{
-            name: `${connectedUsers.toLocaleString('es')} usuarios conectados`,
-            type: ActivityType.Streaming,
-            url: inviteUrl || 'https://discord.com',
-            state: 'ALPHA CORE  //  Comunidad activa • Uníte a Alpha Hub',
+            name: `Alpha Hub • ${online.toLocaleString('es')}/${guild.memberCount.toLocaleString('es')} activos`,
+            type: ActivityType.Watching,
+            state: 'ALPHA CORE  //  Inteligencia comunitaria en línea',
           }],
           status: 'online',
         });
       } catch (error) {
         console.error('[ALPHA ACTIVITY] No se pudo actualizar la actividad:', error.message);
-        c.user.setActivity('ALPHA CORE  //  Alpha Hub', { type: ActivityType.Playing });
+        c.user.setActivity('ALPHA CORE  //  Sistema en línea', { type: ActivityType.Watching });
       }
     };
 
