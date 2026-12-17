@@ -2,7 +2,7 @@ require('dotenv').config();
 const { attachAlphaSystems } = require('./src/alpha-systems');
 const { attachTicketSystem } = require('./src/alpha-tickets');
 const { buildModerationCommands, attachModerationSystem } = require('./src/alpha-moderation');
-const { attachAiGuard } = require('./src/alpha-ai-guard');
+const { attachScamGuard } = require('./src/alpha-scam-guard');
 const fs = require('fs');
 const path = require('path');
 const {
@@ -316,6 +316,6 @@ client.on(Events.MessageReactionRemove, (r, u) => handleReaction(r, u, false));
 attachAlphaSystems(client);
 attachTicketSystem(client);
 attachModerationSystem(client);
-attachAiGuard(client);
+attachScamGuard(client);
 
 client.login(TOKEN);
