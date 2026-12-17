@@ -142,7 +142,7 @@ function attachAiGuard(client) {
     try {
       const result = await classifyWithAI(message, images);
       if (result.risk !== 'high' || result.confidence < result.minConfidence ||
-          !['phishing', 'fake_giveaway', 'impersonation', 'malware', 'image_spam', 'other'].includes(result.category)) return;
+          !['phishing', 'fake_giveaway', 'impersonation', 'malware', 'image_spam'].includes(result.category)) return;
 
       let deleted = false;
       if (message.deletable && result.confidence >= result.minConfidence) {
