@@ -1,4 +1,5 @@
 require('dotenv').config();
+const { attachAlphaSystems } = require('./src/alpha-systems');
 const fs = require('fs');
 const path = require('path');
 const {
@@ -43,6 +44,8 @@ const client = new Client({
     GatewayIntentBits.GuildMembers, // privilegiado: activalo en el portal de developers
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.GuildMessageReactions,
+    GatewayIntentBits.GuildPresences, // privilegiado: habilitar en Developer Portal
+    GatewayIntentBits.MessageContent, // privilegiado: necesario para AutoModeración por contenido
   ],
   partials: [Partials.Message, Partials.Channel, Partials.Reaction],
 });
@@ -91,6 +94,16 @@ const commands = [
       o.setName('minutos').setDescription('Duración en minutos (máx. 40320)').setMinValue(1).setMaxValue(40320).setRequired(true))
     .addStringOption((o) => o.setName('razon').setDescription('Razón'))
     .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
+
+  new SlashCommandBuilder()
+    .setName('diagnostico')
+    .setDescription('Comprueba el estado, permisos y actividad de Alpha Bot')
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+
+  new SlashCommandBuilder()
+    .setName('seguridad')
+    .setDescription('Muestra el estado de seguridad y Anti-Raid')
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
   new SlashCommandBuilder()
     .setName('clear')
@@ -186,6 +199,9 @@ client.on(Events.InteractionCreate, async (interaction) => {
         const messageId = interaction.options.getString('mensaje_id');
         const emojiInput = interaction.options.getString('emoji').trim();
         const role = interaction.options.getRole('rol');
+        if (role.id === interaction.guild.id || role.managed || !role.editable) {
+          return interaction.reply({ content: 'No puedo asignar ese rol: es @everyone, administrado por una integración o está por encima del rol del bot.', flags: MessageFlags.Ephemeral });
+        }
 
         const message = await interaction.channel.messages.fetch(messageId).catch(() => null);
         if (!message) {
@@ -224,32 +240,38 @@ client.on(Events.InteractionCreate, async (interaction) => {
       }
 
       case 'kick': {
+        const moderator = await interaction.guild.members.fetch(interaction.user.id);
         const target = interaction.options.getMember('usuario');
         const reason = interaction.options.getString('razon') ?? 'Sin razón';
-        if (!target?.kickable) {
-          return interaction.reply({ content: 'No puedo expulsar a ese usuario (rol más alto o no está en el server).', flags: MessageFlags.Ephemeral });
+        if (!target?.kickable || target.id === interaction.user.id || target.id === interaction.guild.ownerId || target.roles.highest.comparePositionTo(moderator.roles.highest) >= 0) {
+          return interaction.reply({ content: 'No puedo expulsar a ese usuario: revisá que esté por debajo de tu rol y del bot, y que no seas vos ni el dueño.', flags: MessageFlags.Ephemeral });
         }
         await target.kick(`${reason} | por ${interaction.user.tag}`);
         return interaction.reply(`👢 **${target.user.tag}** fue expulsado. Razón: ${reason}`);
       }
 
       case 'ban': {
+        const moderator = await interaction.guild.members.fetch(interaction.user.id);
         const user = interaction.options.getUser('usuario');
         const reason = interaction.options.getString('razon') ?? 'Sin razón';
         const target = interaction.options.getMember('usuario');
-        if (target && !target.bannable) {
-          return interaction.reply({ content: 'No puedo banear a ese usuario (rol más alto).', flags: MessageFlags.Ephemeral });
+        if (target && (!target.bannable || target.id === interaction.user.id || target.id === interaction.guild.ownerId || target.roles.highest.comparePositionTo(moderator.roles.highest) >= 0)) {
+          return interaction.reply({ content: 'No puedo banear a ese usuario: revisá que esté por debajo de tu rol y del bot, y que no seas vos ni el dueño.', flags: MessageFlags.Ephemeral });
+        }
+        if (user.id === interaction.user.id || user.id === interaction.guild.ownerId) {
+          return interaction.reply({ content: 'No podés banearte a vos mismo ni al dueño del servidor.', flags: MessageFlags.Ephemeral });
         }
         await interaction.guild.members.ban(user, { reason: `${reason} | por ${interaction.user.tag}` });
         return interaction.reply(`🔨 **${user.tag}** fue baneado. Razón: ${reason}`);
       }
 
       case 'timeout': {
+        const moderator = await interaction.guild.members.fetch(interaction.user.id);
         const target = interaction.options.getMember('usuario');
         const minutes = interaction.options.getInteger('minutos');
         const reason = interaction.options.getString('razon') ?? 'Sin razón';
-        if (!target?.moderatable) {
-          return interaction.reply({ content: 'No puedo silenciar a ese usuario.', flags: MessageFlags.Ephemeral });
+        if (!target?.moderatable || target.id === interaction.user.id || target.id === interaction.guild.ownerId || target.roles.highest.comparePositionTo(moderator.roles.highest) >= 0) {
+          return interaction.reply({ content: 'No puedo silenciar a ese usuario: revisá que esté por debajo de tu rol y del bot, y que no seas vos ni el dueño.', flags: MessageFlags.Ephemeral });
         }
         await target.timeout(minutes * 60 * 1000, `${reason} | por ${interaction.user.tag}`);
         return interaction.reply(`🔇 **${target.user.tag}** silenciado por ${minutes} min. Razón: ${reason}`);
@@ -286,5 +308,7 @@ async function handleReaction(reaction, user, add) {
 
 client.on(Events.MessageReactionAdd, (r, u) => handleReaction(r, u, true));
 client.on(Events.MessageReactionRemove, (r, u) => handleReaction(r, u, false));
+
+attachAlphaSystems(client);
 
 client.login(TOKEN);
