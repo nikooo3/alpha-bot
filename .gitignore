@@ -3,3 +3,7 @@ node_modules/
 bot.log
 reaction-roles.json
 actualizar-bot.ps1
+
+# Runtime moderation case storage
+data/moderation-cases.json
+data/moderation-cases.json.tmp

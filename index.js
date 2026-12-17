@@ -1,6 +1,8 @@
 require('dotenv').config();
 const { attachAlphaSystems } = require('./src/alpha-systems');
 const { attachTicketSystem } = require('./src/alpha-tickets');
+const { buildModerationCommands, attachModerationSystem } = require('./src/alpha-moderation');
+const { attachScamGuard } = require('./src/alpha-scam-guard');
 const fs = require('fs');
 const path = require('path');
 const {
@@ -112,6 +114,7 @@ const commands = [
     .addIntegerOption((o) =>
       o.setName('cantidad').setDescription('Cantidad (1-100)').setMinValue(1).setMaxValue(100).setRequired(true))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
+  ...buildModerationCommands(),
 ].map((c) => c.toJSON());
 
 // ---------- Ready ----------
@@ -312,5 +315,7 @@ client.on(Events.MessageReactionRemove, (r, u) => handleReaction(r, u, false));
 
 attachAlphaSystems(client);
 attachTicketSystem(client);
+attachModerationSystem(client);
+attachScamGuard(client);
 
 client.login(TOKEN);
