@@ -25,7 +25,7 @@ Invitalo con los permisos mínimos que necesite: View Channels, Send Messages, E
 
 Copiá `.env.example` a `.env` y completá:
 - `TOKEN`, `GUILD_ID`, `WELCOME_CHANNEL_ID`, `MEMBER_ROLE_ID`, `TICKETS_PANEL_CHANNEL_ID` (canal existente donde se publica el panel) y `TICKETS_CATEGORY_ID` (categoría donde se crean los tickets privados).
-- `SECURITY_LOG_CHANNEL_ID` para alertas. Si queda vacío, se intenta usar el canal del sistema.
+- `SECURITY_LOG_CHANNEL_ID` para alertas. `MOD_LOG_CHANNEL_ID` es opcional y permite separar los registros de moderación (si queda vacío, se reutiliza el canal de seguridad). Si queda vacío, se intenta usar el canal del sistema.
 - `ANTI_RAID_THRESHOLD`: cantidad de entradas humanas en 60 segundos que genera alerta (no banea).
 - `AUTOMOD_MENTION_LIMIT`, `AUTOMOD_SPAM_LIMIT`, `AUTOMOD_BLOCKED_TERMS`.
 - `ACTIVITY_UPDATE_SECONDS`: intervalo de actualización de la presencia.
@@ -40,7 +40,7 @@ Al iniciar, Alpha Bot publica el panel en el canal existente indicado por `TICKE
 
 - `/setup-reglas`, `/reaccion-rol`, `/quitar-reaccion-rol`
 - `/kick`, `/ban`, `/timeout`, `/clear`
-- `/diagnostico`, `/seguridad`
+- `/diagnostico`, `/seguridad`, `/warn`, `/warnings`, `/historial`, `/case`, `/clear-warnings`, `/modstats`, `/botinfo`, `/estado`, `/config`
 
 ## Validación local
 
@@ -60,3 +60,4 @@ Las pruebas automatizadas simulan las reglas de Anti-Raid y AutoMod sin conectar
 - El personal con Administrator o Manage Messages queda exento de AutoMod.
 - Las acciones de moderación respetan jerarquía de roles y protegen al dueño del servidor y al propio moderador.
 - Las alertas dependen de que el bot tenga acceso y permisos en el canal configurado.
+\n## Moderación avanzada y administración\n\n- `/warn` crea casos numerados y persistentes; `/warnings` muestra advertencias activas; `/historial` muestra los últimos casos; `/case` consulta un caso; `/clear-warnings` desactiva advertencias sin borrar el historial; `/modstats` resume actividad del equipo.\n- Los registros se guardan en `data/moderation-cases.json` y se publican en `MOD_LOG_CHANNEL_ID` (o `SECURITY_LOG_CHANNEL_ID`). El directorio se crea automáticamente.\n- `/botinfo`, `/estado` y `/config` muestran información operativa sin revelar tokens ni valores secretos.\n- Los comandos de moderación requieren permisos de moderación y respetan jerarquía de roles; no se aplican sanciones automáticas por acumulación de advertencias.\n\n## Alcance de seguridad\n\nAlpha Sentinel informa sobre eventos de riesgo y no ejecuta acciones anti-nuke destructivas. Lockdown, sanciones automáticas, IA con autoridad de moderación, backups remotos y el panel web Alpha Control requieren configuración, pruebas y controles de autorización independientes; no se activan silenciosamente.\n
