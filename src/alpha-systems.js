@@ -138,16 +138,17 @@ function attachAlphaSystems(client) {
     });
     if (!reason) return;
 
-    const lastAction = automodCooldowns.get(key) || 0;
-    if (now - lastAction < 15_000) return;
-    automodCooldowns.set(key, now);
-    pruneTimestampMap(automodCooldowns, now, 60_000);
     try {
       let deleted = false;
       if (message.deletable) {
         await message.delete();
         deleted = true;
       }
+      // El cooldown limita las alertas, nunca la eliminación del contenido detectado.
+      const lastAction = automodCooldowns.get(key) || 0;
+      if (now - lastAction < 15_000) return;
+      automodCooldowns.set(key, now);
+      pruneTimestampMap(automodCooldowns, now, 60_000);
       await alert(message.guild, '🛡️ AutoModeración',
         `Se detectó ${reason}. Usuario: ${message.author.tag} (${message.author.id}) • Canal: <#${message.channel.id}>. Eliminación: ${deleted ? 'realizada' : 'sin permiso/no disponible'}.`,
         0xe0a33a
