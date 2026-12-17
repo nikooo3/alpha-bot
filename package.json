@@ -4,7 +4,8 @@
   "description": "Bot de Alpha Hub: verificación por botón, bienvenida, reaction roles y moderación",
   "main": "index.js",
   "scripts": {
-    "start": "node index.js"
+    "start": "node index.js",
+    "check": "node --check index.js && node --check src/alpha-systems.js"
   },
   "dependencies": {
     "discord.js": "^14.16.0",
