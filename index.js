@@ -315,5 +315,6 @@ client.on(Events.MessageReactionRemove, (r, u) => handleReaction(r, u, false));
 attachAlphaSystems(client);
 attachTicketSystem(client);
 attachModerationSystem(client);
+attachAiGuard(client);
 
 client.login(TOKEN);
