@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { countRecent, recordWindowEvent, classifyMessage, pruneTimestampMap } = require('../src/alpha-policy');
+const { countRecent, recordWindowEvent, classifyMessage, claimCooldown, pruneTimestampMap } = require('../src/alpha-policy');
 
 test('Anti-Raid: alerta al alcanzar el umbral, no antes', () => {
   const store = new Map();
@@ -29,4 +29,11 @@ test('limpieza de cooldowns elimina entradas caducadas', () => {
   const store = new Map([['fresh', 95000], ['expired', 1000]]);
   pruneTimestampMap(store, 100000, 60000);
   assert.deepEqual([...store.keys()], ['fresh']);
+});
+
+test('cooldown limita alertas sin interferir con la moderación', () => {
+  const store = new Map();
+  assert.equal(claimCooldown(store, 'guild:user', 100000, 15000), true);
+  assert.equal(claimCooldown(store, 'guild:user', 110000, 15000), false);
+  assert.equal(claimCooldown(store, 'guild:user', 115000, 15000), true);
 });
