@@ -124,8 +124,59 @@ client.once(Events.ClientReady, async (c) => {
     const guild = await c.guilds.fetch(GUILD_ID);
     await guild.commands.set(commands);
     console.log('Comandos registrados.');
+
+    // Panel público de acceso: se actualiza en el canal de bienvenida sin duplicarse.
+    const welcomeChannel = await guild.channels.fetch(WELCOME_CHANNEL_ID).catch(() => null);
+    if (welcomeChannel?.isTextBased()) {
+      let inviteUrl = guild.vanityURLCode
+        ? `https://discord.gg/${guild.vanityURLCode}`
+        : null;
+
+      if (!inviteUrl) {
+        const invite = await welcomeChannel.createInvite({
+          maxAge: 0,
+          maxUses: 0,
+          unique: false,
+          reason: 'Invitación permanente para el panel público de Alpha Hub',
+        });
+        inviteUrl = invite.url;
+      }
+
+      const panelEmbed = new EmbedBuilder()
+        .setColor(0x20b26b)
+        .setTitle('✦ ALPHA HUB  /  ACCESO A LA COMUNIDAD')
+        .setDescription(
+          '**Una comunidad, nuevas conexiones.**\n' +
+          'Conversá, compartí tus intereses y encontrá tu lugar en Alpha Hub.\n\n' +
+          '*Acceso abierto • Comunidad en línea • Tu próxima conexión empieza acá.*'
+        )
+        .setThumbnail(guild.iconURL({ size: 256 }))
+        .setFooter({ text: 'ALPHA CORE  •  SISTEMA DE ACCESO OFICIAL' });
+
+      const joinRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId('alpha_join_server')
+          .setLabel('Unirte a Alpha Hub')
+          .setEmoji('✦')
+          .setStyle(ButtonStyle.Success)
+      );
+
+      const recentMessages = await welcomeChannel.messages.fetch({ limit: 50 });
+      const existingPanel = recentMessages.find((message) =>
+        message.author.id === c.user.id &&
+        message.embeds.some((embed) => embed.footer?.text === 'ALPHA CORE  •  SISTEMA DE ACCESO OFICIAL')
+      );
+
+      if (existingPanel) {
+        await existingPanel.edit({ embeds: [panelEmbed], components: [joinRow] });
+      } else {
+        await welcomeChannel.send({ embeds: [panelEmbed], components: [joinRow] });
+      }
+    } else {
+      console.warn('[ALPHA JOIN PANEL] WELCOME_CHANNEL_ID no apunta a un canal de texto accesible.');
+    }
   } catch (err) {
-    console.error('Error registrando comandos:', err);
+    console.error('[ALPHA CORE] Error durante el inicio:', err);
   }
 });
 
@@ -155,6 +206,38 @@ client.on(Events.GuildMemberAdd, async (member) => {
 // ---------- Interacciones ----------
 client.on(Events.InteractionCreate, async (interaction) => {
   try {
+    if (interaction.isButton() && interaction.customId === 'alpha_join_server') {
+      const guild = interaction.guild;
+      if (!guild) {
+        return interaction.reply({ content: 'Este acceso solo está disponible desde Alpha Hub.', flags: MessageFlags.Ephemeral });
+      }
+
+      let inviteUrl = guild.vanityURLCode
+        ? `https://discord.gg/${guild.vanityURLCode}`
+        : null;
+
+      if (!inviteUrl) {
+        const channel = await guild.channels.fetch(WELCOME_CHANNEL_ID).catch(() => null);
+        if (!channel?.isTextBased()) {
+          return interaction.reply({ content: 'No pude recuperar el enlace de acceso. Avisá al staff.', flags: MessageFlags.Ephemeral });
+        }
+        const invite = await channel.createInvite({
+          maxAge: 0,
+          maxUses: 0,
+          unique: false,
+          reason: 'Acceso permanente solicitado desde el panel de Alpha Hub',
+        });
+        inviteUrl = invite.url;
+      }
+
+      const accessEmbed = new EmbedBuilder()
+        .setColor(0x20b26b)
+        .setTitle('✦ Tu acceso a Alpha Hub está listo')
+        .setDescription(`[**ENTRAR A ALPHA HUB**](${inviteUrl})\n\nTe esperamos dentro de la comunidad.`)
+        .setFooter({ text: 'ALPHA CORE  •  INVITACIÓN PERMANENTE' });
+      return interaction.reply({ embeds: [accessEmbed], flags: MessageFlags.Ephemeral });
+    }
+
     // Botón de aceptar reglas
     if (interaction.isButton() && interaction.customId === 'aceptar_reglas') {
       const member = interaction.member;
