@@ -34,7 +34,7 @@ Nunca publiques el archivo `.env` ni compartas el token.
 
 ## Tickets de soporte y feedback
 
-Al iniciar, Alpha Bot publica el panel con reacción 🎫 en el canal existente indicado por `TICKETS_PANEL_CHANNEL_ID` (por defecto, el canal de soporte de Alpha Hub). No crea un canal de panel nuevo. El panel permite a los miembros leer y reaccionar, pero no enviar mensajes. Cada reacción válida crea un canal privado para la persona, el dueño, el bot y los roles que tengan permisos de administración/moderación. Si ya hay un ticket abierto para esa persona, no se crea otro. El botón **Cerrar conversación** permite al usuario que abrió el ticket, al staff autorizado o al dueño cerrarlo; el bot avisa y elimina el canal a los 5 segundos. El bot necesita Manage Channels, View Channel, Send Messages, Embed Links, Add Reactions y Read Message History.
+Al iniciar, Alpha Bot publica el panel en el canal existente indicado por `TICKETS_PANEL_CHANNEL_ID` (por defecto, el canal de soporte de Alpha Hub). No crea un canal de panel nuevo. El panel incluye un botón verde **Abrir ticket** con icono 🎫, similar al botón de aceptación de reglas; los miembros pueden ver y pulsar el botón, pero no enviar mensajes en el canal. Cada reacción válida crea un canal privado para la persona, el dueño, el bot y los roles que tengan permisos de administración/moderación. Si ya hay un ticket abierto para esa persona, no se crea otro. El botón **Cerrar conversación** permite al usuario que abrió el ticket, al staff autorizado o al dueño cerrarlo; el bot avisa y elimina el canal a los 5 segundos. El bot necesita Manage Channels, View Channel, Send Messages, Embed Links, Read Message History.
 
 ## Comandos
 
