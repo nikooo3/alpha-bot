@@ -155,6 +155,38 @@ client.on(Events.GuildMemberAdd, async (member) => {
 // ---------- Interacciones ----------
 client.on(Events.InteractionCreate, async (interaction) => {
   try {
+    if (interaction.isButton() && interaction.customId === 'alpha_join_server') {
+      const guild = interaction.guild;
+      if (!guild) {
+        return interaction.reply({ content: 'Este acceso solo está disponible desde Alpha Hub.', flags: MessageFlags.Ephemeral });
+      }
+
+      let inviteUrl = guild.vanityURLCode
+        ? `https://discord.gg/${guild.vanityURLCode}`
+        : null;
+
+      if (!inviteUrl) {
+        const channel = await guild.channels.fetch(WELCOME_CHANNEL_ID).catch(() => null);
+        if (!channel?.isTextBased()) {
+          return interaction.reply({ content: 'No pude recuperar el enlace de acceso. Avisá al staff.', flags: MessageFlags.Ephemeral });
+        }
+        const invite = await channel.createInvite({
+          maxAge: 0,
+          maxUses: 0,
+          unique: false,
+          reason: 'Acceso permanente solicitado desde el panel de Alpha Hub',
+        });
+        inviteUrl = invite.url;
+      }
+
+      const accessEmbed = new EmbedBuilder()
+        .setColor(0x20b26b)
+        .setTitle('✦ Tu acceso a Alpha Hub está listo')
+        .setDescription(`[**ENTRAR A ALPHA HUB**](${inviteUrl})\\n\\nTe esperamos dentro de la comunidad.`)
+        .setFooter({ text: 'ALPHA CORE  •  INVITACIÓN PERMANENTE' });
+      return interaction.reply({ embeds: [accessEmbed], flags: MessageFlags.Ephemeral });
+    }
+
     // Botón de aceptar reglas
     if (interaction.isButton() && interaction.customId === 'aceptar_reglas') {
       const member = interaction.member;
