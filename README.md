@@ -30,7 +30,7 @@ Copiá `.env.example` a `.env` y completá:
 - `ANTI_NUKE_THRESHOLD`, `ANTI_NUKE_WINDOW_SECONDS` y `ANTI_ALT_ACCOUNT_AGE_DAYS`: umbrales de alertas preventivas ante acciones destructivas en ráfaga y cuentas nuevas.
 - `AUTOMOD_MENTION_LIMIT`, `AUTOMOD_SPAM_LIMIT`, `AUTOMOD_BLOCKED_TERMS`.
 - `ACTIVITY_UPDATE_SECONDS`: intervalo de actualización de la presencia.
-- `AI_GUARD_ENABLED=true`, `OPENAI_API_KEY`, `AI_GUARD_MODEL` y `AI_GUARD_CONFIDENCE`: activan el análisis visual y textual opcional de estafas; requiere una API key de OpenAI con facturación configurada.
+- `SCAM_GUARD_ENABLED`: activa la detección local por reglas de phishing, falsos sorteos, enlaces sospechosos y spam de imágenes. No requiere API, claves ni servicios externos.
 
 Nunca publiques el archivo `.env` ni compartas el token.
 
@@ -61,9 +61,9 @@ Las pruebas automatizadas simulan las reglas de Anti-Raid y AutoMod sin conectar
 - Anti-Nuke preventivo alerta sobre ráfagas de eliminaciones de canales/roles y baneos; no bloquea ni sanciona automáticamente.
 - Anti-Alt solo marca cuentas muy recientes para revisión humana; la antigüedad por sí sola no implica abuso.
 - AutoMod puede borrar spam, exceso de menciones, invitaciones y términos configurados.
-- Alpha AI Guard puede analizar imágenes adjuntas y mensajes con señales de sorteos sospechosos/enlaces; busca phishing, falsos sorteos (incluida suplantación de MrBeast), robo de cuentas, malware y spam visual. Solo elimina mensajes con riesgo alto, categoría explícita y confianza igual o superior al umbral; nunca banea ni sanciona al usuario.
-- Para usar IA, activá `AI_GUARD_ENABLED=true` y agregá `OPENAI_API_KEY` al `.env`. Si no hay clave, el resto del bot sigue funcionando y AI Guard queda inactivo.
-- **Privacidad:** al activar AI Guard, el texto y las imágenes relevantes se envían a la API de OpenAI para analizarlos. No actives la función si no aceptás ese tratamiento; no se envían mensajes de usuarios exentos (Administrator/Manage Messages).
+- Alpha Sentinel incorpora un detector local por reglas: identifica patrones de phishing, falsos sorteos/suplantaciones (incluido MrBeast), enlaces de robo de cuentas y ráfagas de imágenes/mensajes. No usa IA, API, claves ni servicios externos.
+- Las detecciones claras de estafa y los patrones fuertes de spam pueden eliminar el mensaje y generan alertas para el staff. No se aplican baneos ni timeouts automáticos.
+- **Privacidad:** el análisis se realiza dentro del propio proceso del bot; el contenido de los mensajes no se envía a proveedores externos.
 - El personal con Administrator o Manage Messages queda exento de AutoMod.
 - Las acciones de moderación respetan jerarquía de roles y protegen al dueño del servidor y al propio moderador.
 - Las alertas dependen de que el bot tenga acceso y permisos en el canal configurado.
@@ -79,8 +79,8 @@ Las pruebas automatizadas simulan las reglas de Anti-Raid y AutoMod sin conectar
 
 Alpha Sentinel informa sobre eventos de riesgo y no ejecuta acciones anti-nuke destructivas. Lockdown, sanciones automáticas, IA con autoridad de moderación, backups remotos y el panel web Alpha Control requieren configuración, pruebas y controles de autorización independientes; no se activan silenciosamente.
 
-## Alpha AI Guard
+## Detector local de estafas y spam
 
-El detector opcional usa visión y análisis de texto para revisar imágenes adjuntas y mensajes que aparenten sorteos/enlaces sospechosos. Busca señales observables de phishing, falsos giveaways, suplantación de creadores o marcas, malware y spam visual. Las detecciones de riesgo alto se eliminan si el bot tiene permiso y generan una alerta para revisión del staff. No ejecuta bans, timeouts ni otras sanciones.
+Alpha Sentinel usa reglas locales y señales observables del texto, los enlaces, la cantidad de imágenes y la frecuencia de mensajes. Busca falsos sorteos/suplantaciones (incluido MrBeast), phishing, enlaces de robo de cuentas y spam visual. No interpreta el contenido visual de una imagen mediante visión artificial ni puede garantizar detectar una estafa nueva; detecta patrones y ráfagas.
 
-La IA puede equivocarse; el umbral por defecto es 88% y se limita el análisis por usuario para controlar costos. El contenido analizado se transmite a OpenAI. La función queda apagada por defecto y requiere `AI_GUARD_ENABLED=true` y `OPENAI_API_KEY`.
+No requiere API key, facturación ni servicios externos. Las señales claras pueden provocar la eliminación del mensaje y una alerta al staff; no ejecuta bans ni timeouts. Los moderadores y administradores están exentos.
