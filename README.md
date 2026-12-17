@@ -26,7 +26,7 @@ Invitalo con los permisos mínimos que necesite: View Channels, Send Messages, E
 Copiá `.env.example` a `.env` y completá:
 - `TOKEN`, `GUILD_ID`, `WELCOME_CHANNEL_ID`, `MEMBER_ROLE_ID`, `TICKETS_PANEL_CHANNEL_ID` (canal existente donde se publica el panel) y `TICKETS_CATEGORY_ID` (categoría donde se crean los tickets privados).
 - `SECURITY_LOG_CHANNEL_ID` para alertas. `MOD_LOG_CHANNEL_ID` es opcional y permite separar los registros de moderación (si queda vacío, se reutiliza el canal de seguridad). Si queda vacío, se intenta usar el canal del sistema.
-- `ANTI_RAID_THRESHOLD`: cantidad de entradas humanas en 60 segundos que genera alerta (no banea).
+- `ANTI_RAID_THRESHOLD`: cantidad de entradas humanas en 60 segundos que genera alerta (no banea).\n- `ANTI_NUKE_THRESHOLD`, `ANTI_NUKE_WINDOW_SECONDS` y `ANTI_ALT_ACCOUNT_AGE_DAYS`: umbrales de alertas preventivas ante acciones destructivas en ráfaga y cuentas nuevas.
 - `AUTOMOD_MENTION_LIMIT`, `AUTOMOD_SPAM_LIMIT`, `AUTOMOD_BLOCKED_TERMS`.
 - `ACTIVITY_UPDATE_SECONDS`: intervalo de actualización de la presencia.
 
@@ -55,7 +55,7 @@ Las pruebas automatizadas simulan las reglas de Anti-Raid y AutoMod sin conectar
 
 ## Seguridad y límites deliberados
 
-- Anti-Raid alerta sobre una posible entrada masiva; no ejecuta baneos masivos.
+- Anti-Raid alerta sobre una posible entrada masiva; no ejecuta baneos masivos.\n- Anti-Nuke preventivo alerta sobre ráfagas de eliminaciones de canales/roles y baneos; no bloquea ni sanciona automáticamente.\n- Anti-Alt solo marca cuentas muy recientes para revisión humana; la antigüedad por sí sola no implica abuso.
 - AutoMod puede borrar spam, exceso de menciones, invitaciones y términos configurados.
 - El personal con Administrator o Manage Messages queda exento de AutoMod.
 - Las acciones de moderación respetan jerarquía de roles y protegen al dueño del servidor y al propio moderador.
