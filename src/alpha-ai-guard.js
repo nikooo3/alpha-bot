@@ -26,7 +26,7 @@ function looksLikeScamText(content) {
   return /(mr\s*beast|mrbeast|giveaway|sorteo|regalo|premio|ganaste|reclama|claim|free\s*(gift|money|crypto)|airdrop|wallet|billetera|verifica tu cuenta|verify your account|discord\s*nitro|steam\s*gift)/i.test(content || '');
 }
 
-async function classifyWithAI(message, images) {
+async function classifyWithAI(message, images, totalImageCount) {
   const model = process.env.AI_GUARD_MODEL || 'gpt-4.1-mini';
   const minConfidence = Number(process.env.AI_GUARD_CONFIDENCE || 0.88);
   const content = [
@@ -40,7 +40,7 @@ async function classifyWithAI(message, images) {
         'Respondé SOLO JSON con: {"risk":"low|medium|high","category":"none|phishing|fake_giveaway|impersonation|malware|image_spam|other","confidence":0.0,"summary":"breve explicación en español","indicators":["señal observable"]}.',
         'Mensaje del usuario: ' + (message.content || '[sin texto]').slice(0, 1800),
         'Autor: ' + message.author.tag,
-        'Cantidad de imágenes adjuntas: ' + images.length,
+        'Cantidad total de imágenes adjuntas: ' + totalImageCount + ' (muestras visuales enviadas: ' + images.length + ').',
       ].join('\n'),
     },
     ...images.map(file => ({
@@ -127,6 +127,7 @@ function attachAiGuard(client) {
         message.member.permissions.has(PermissionFlagsBits.ManageMessages)) return;
     if (!enabled()) return;
 
+    const totalImageCount = [...message.attachments.values()].filter(file => (file.contentType || '').startsWith('image/') || /\\.(png|jpe?g|webp|gif)$/i.test(file.name || '')).length;
     const images = getImages(message);
     const suspiciousText = looksLikeScamText(message.content) && /(https?:\/\/|www\.)/i.test(message.content || '');
     if (!images.length && !suspiciousText) return;
@@ -140,7 +141,7 @@ function attachAiGuard(client) {
     }
 
     try {
-      const result = await classifyWithAI(message, images);
+      const result = await classifyWithAI(message, images, totalImageCount);
       if (result.risk !== 'high' || result.confidence < result.minConfidence ||
           !['phishing', 'fake_giveaway', 'impersonation', 'malware', 'image_spam'].includes(result.category)) return;
 
