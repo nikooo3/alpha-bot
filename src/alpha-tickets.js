@@ -29,12 +29,18 @@ let panelChannelId = null;
 let panelMessageId = null;
 
 function isStaffMember(member) {
-  return Boolean(member?.permissions?.has(STAFF_FLAGS));
+  return Boolean(member && (
+    member.permissions.has(STAFF_FLAGS) ||
+    member.roles.cache.some((role) => /staff|mod|moderador|admin/i.test(role.name))
+  ));
 }
 
 function getStaffRoles(guild) {
   return guild.roles.cache.filter((role) =>
-    STAFF_FLAGS.some((flag) => role.permissions.has(flag))
+    role.id !== guild.id && (
+      STAFF_FLAGS.some((flag) => role.permissions.has(flag)) ||
+      /staff|mod|moderador|admin/i.test(role.name)
+    )
   );
 }
 
@@ -77,6 +83,25 @@ async function ensurePanel(client, guild) {
       ],
     });
   }
+
+  // Refuerza los permisos del panel también si el canal ya existía.
+  await channel.permissionOverwrites.edit(guild.id, {
+    ViewChannel: true,
+    ReadMessageHistory: true,
+    AddReactions: true,
+    SendMessages: false,
+    CreatePublicThreads: false,
+    CreatePrivateThreads: false,
+  });
+  await channel.permissionOverwrites.edit(client.user.id, {
+    ViewChannel: true,
+    ReadMessageHistory: true,
+    SendMessages: true,
+    EmbedLinks: true,
+    AddReactions: true,
+    ManageMessages: true,
+    ManageChannels: true,
+  });
 
   panelChannelId = channel.id;
   const botMember = guild.members.me;
