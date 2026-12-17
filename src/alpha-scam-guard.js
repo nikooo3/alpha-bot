@@ -62,7 +62,8 @@ function classifyMessage(message, now = Date.now()) {
   const images = [...message.attachments.values()].filter(isImage);
   const key = message.guild.id + ':' + message.author.id;
   const count = images.length;
-  if (count >= 6) {
+  const imageLimit = Number(process.env.SCAM_IMAGE_BURST_LIMIT) || 6;
+  if (count >= Math.max(3, Math.min(20, imageLimit))) {
     return { type: 'spam-de-imagenes', reason: 'Un solo mensaje contiene una cantidad inusual de imágenes (' + count + ').' };
   }
   if (count > 0) {
@@ -110,6 +111,10 @@ async function sendSecurityAlert(guild, message, detection, deleted) {
 }
 
 function attachScamGuard(client) {
+  if (process.env.SCAM_GUARD_ENABLED === 'false') {
+    console.log('[ALPHA SCAM GUARD] Desactivado por configuración.');
+    return;
+  }
   client.on(Events.MessageCreate, async message => {
     if (!message.guild || message.author.bot || !message.member) return;
     if (message.member.permissions.has(PermissionFlagsBits.Administrator) ||
