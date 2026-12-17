@@ -15,6 +15,8 @@ const raidJoins = new Map();
 const messageBuckets = new Map();
 const warnedRaidGuilds = new Map();
 const automodCooldowns = new Map();
+const destructiveActions = new Map();
+const recentJoinAges = new Map();
 
 function configNumber(name, fallback, min, max) {
   const value = Number(process.env[name]);
