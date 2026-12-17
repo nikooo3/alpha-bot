@@ -20,10 +20,17 @@ function classifyMessage({ content = '', mentionCount = 0, recentMessageCount = 
   return null;
 }
 
+function claimCooldown(store, key, now, cooldownMs) {
+  const last = store.get(key) || 0;
+  if (now - last < cooldownMs) return false;
+  store.set(key, now);
+  return true;
+}
+
 function pruneTimestampMap(store, now, maxAgeMs) {
   for (const [key, timestamp] of store) {
     if (!Number.isFinite(timestamp) || now - timestamp > maxAgeMs) store.delete(key);
   }
 }
 
-module.exports = { countRecent, recordWindowEvent, classifyMessage, pruneTimestampMap };
+module.exports = { countRecent, recordWindowEvent, classifyMessage, claimCooldown, pruneTimestampMap };
