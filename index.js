@@ -115,7 +115,7 @@ const commands = [
 
 // ---------- Ready ----------
 client.once(Events.ClientReady, async (c) => {
-  console.log('[ ALPHA CORE ] UPDATE COMPLETE // SYSTEM STATUS: ONLINE');
+  console.log('[ ALPHA CORE ] ACTUALIZACION COMPLETADA // SISTEMA EN LINEA');
   try {
     const guild = await c.guilds.fetch(GUILD_ID);
     await guild.commands.set(commands);
