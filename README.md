@@ -1,6 +1,6 @@
 # Alpha Bot
 
-Bot de Discord para Alpha Hub: bienvenida, verificación por botón, reaction roles, moderación, seguridad, Anti-Raid, AutoMod y diagnóstico.
+Bot de Discord para Alpha Hub: bienvenida, verificación por botón, reaction roles, moderación, seguridad, Anti-Raid, AutoMod, tickets privados y diagnóstico.
 
 ## Requisitos
 
@@ -19,18 +19,22 @@ Son necesarios para bienvenida/miembros, presencia de usuarios activos y anális
 
 ## Permisos del bot
 
-Invitalo con los permisos mínimos que necesite: View Channels, Send Messages, Embed Links, Manage Messages, Manage Roles, Kick Members, Ban Members, Moderate Members y View Audit Log. La jerarquía de roles de Discord sigue aplicando: el rol del bot debe estar por encima de los roles que administra.
+Invitalo con los permisos mínimos que necesite: View Channels, Send Messages, Embed Links, Manage Messages, Manage Roles, Kick Members, Ban Members, Moderate Members, View Audit Log y Manage Channels. La jerarquía de roles de Discord sigue aplicando: el rol del bot debe estar por encima de los roles que administra.
 
 ## Configuración
 
 Copiá `.env.example` a `.env` y completá:
-- `TOKEN`, `GUILD_ID`, `WELCOME_CHANNEL_ID`, `MEMBER_ROLE_ID`.
+- `TOKEN`, `GUILD_ID`, `WELCOME_CHANNEL_ID`, `MEMBER_ROLE_ID` y `TICKETS_CATEGORY_ID` (por defecto: categoría de soporte indicada para Alpha Hub).
 - `SECURITY_LOG_CHANNEL_ID` para alertas. Si queda vacío, se intenta usar el canal del sistema.
 - `ANTI_RAID_THRESHOLD`: cantidad de entradas humanas en 60 segundos que genera alerta (no banea).
 - `AUTOMOD_MENTION_LIMIT`, `AUTOMOD_SPAM_LIMIT`, `AUTOMOD_BLOCKED_TERMS`.
 - `ACTIVITY_UPDATE_SECONDS`: intervalo de actualización de la presencia.
 
 Nunca publiques el archivo `.env` ni compartas el token.
+
+## Tickets de soporte y feedback
+
+Al iniciar, Alpha Bot crea (si no existe) el canal `🎫・abrir-ticket` dentro de `TICKETS_CATEGORY_ID` y publica un panel con reacción 🎫. El panel permite leer y reaccionar, pero no enviar mensajes. Cada reacción válida crea un canal privado para la persona, el dueño, el bot y los roles que tengan permisos de administración/moderación. Si ya hay un ticket abierto para esa persona, no se crea otro. El botón **Cerrar conversación** permite al usuario que abrió el ticket, al staff autorizado o al dueño cerrarlo; el bot avisa y elimina el canal a los 5 segundos. El bot necesita Manage Channels, View Channel, Send Messages, Embed Links, Add Reactions y Read Message History.
 
 ## Comandos
 
