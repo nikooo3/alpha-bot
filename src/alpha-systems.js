@@ -7,7 +7,7 @@ const {
   ActivityType,
   MessageFlags,
 } = require('discord.js');
-const { recordWindowEvent, classifyMessage, pruneTimestampMap } = require('./alpha-policy');
+const { recordWindowEvent, classifyMessage, claimCooldown, pruneTimestampMap } = require('./alpha-policy');
 
 const JOIN_WINDOW_MS = 60_000;
 const DEFAULT_RAID_THRESHOLD = 8;
@@ -145,9 +145,7 @@ function attachAlphaSystems(client) {
         deleted = true;
       }
       // El cooldown limita las alertas, nunca la eliminación del contenido detectado.
-      const lastAction = automodCooldowns.get(key) || 0;
-      if (now - lastAction < 15_000) return;
-      automodCooldowns.set(key, now);
+      if (!claimCooldown(automodCooldowns, key, now, 15_000)) return;
       pruneTimestampMap(automodCooldowns, now, 60_000);
       await alert(message.guild, '🛡️ AutoModeración',
         `Se detectó ${reason}. Usuario: ${message.author.tag} (${message.author.id}) • Canal: <#${message.channel.id}>. Eliminación: ${deleted ? 'realizada' : 'sin permiso/no disponible'}.`,
