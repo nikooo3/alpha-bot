@@ -267,7 +267,6 @@ function attachAlphaControl(client) {
 
 const ticketCommand = new SlashCommandBuilder()
   .setName('ticket')
-  .setDescription('Abre un ticket privado con el equipo de soporte')
-  .toJSON();
+  .setDescription('Abre un ticket privado con el equipo de soporte');
 
 module.exports = { attachAlphaControl, ticketCommand };
