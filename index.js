@@ -1,5 +1,6 @@
 require('dotenv').config();
 const { attachAlphaSystems } = require('./src/alpha-systems');
+const { attachTicketSystem } = require('./src/alpha-tickets');
 const fs = require('fs');
 const path = require('path');
 const {
@@ -310,5 +311,6 @@ client.on(Events.MessageReactionAdd, (r, u) => handleReaction(r, u, true));
 client.on(Events.MessageReactionRemove, (r, u) => handleReaction(r, u, false));
 
 attachAlphaSystems(client);
+attachTicketSystem(client);
 
 client.login(TOKEN);
