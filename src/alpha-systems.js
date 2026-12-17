@@ -16,7 +16,6 @@ const messageBuckets = new Map();
 const warnedRaidGuilds = new Map();
 const automodCooldowns = new Map();
 const destructiveActions = new Map();
-const recentJoinAges = new Map();
 
 function configNumber(name, fallback, min, max) {
   const value = Number(process.env[name]);
@@ -80,6 +79,10 @@ function attachAlphaSystems(client) {
   });
 
   client.on(Events.GuildMemberAdd, async (member) => {
+    const accountAgeDays = Math.floor((Date.now() - member.user.createdTimestamp) / 86_400_000);
+    if (!member.user.bot && accountAgeDays < configNumber('ANTI_ALT_ACCOUNT_AGE_DAYS', 7, 1, 90)) {
+      await alert(member.guild, '🕵️ Cuenta reciente detectada', `${member.user.tag} (${member.id}) tiene ${accountAgeDays} días de antigüedad. Es una señal informativa, no una prueba de abuso.`, 0xe0a33a).catch(console.error);
+    }
     if (member.user.bot) {
       await alert(member.guild, '🤖 Nuevo bot agregado', `Se agregó ${member.user.tag} (${member.id}). Revisá si fue autorizado.`, 0xe0a33a).catch(console.error);
       return;
@@ -100,20 +103,36 @@ function attachAlphaSystems(client) {
     }
   });
 
+  const recordDestructiveAction = async (guild, type, description) => {
+    const now = Date.now();
+    const windowMs = configNumber('ANTI_NUKE_WINDOW_SECONDS', 60, 10, 300) * 1000;
+    const threshold = configNumber('ANTI_NUKE_THRESHOLD', 3, 2, 20);
+    const recent = (destructiveActions.get(guild.id) || []).filter(item => now - item.at < windowMs);
+    recent.push({ at: now, type });
+    destructiveActions.set(guild.id, recent);
+    if (recent.length >= threshold) {
+      await alert(guild, '🚨 Actividad destructiva inusual', `${recent.length} acciones sensibles detectadas en ${Math.round(windowMs / 1000)} segundos. Último evento: ${description}. Revisá el registro de auditoría y los permisos. Alpha no aplicó sanciones automáticas.`, 0xe04444);
+      destructiveActions.set(guild.id, []);
+    }
+  };
+
   client.on(Events.ChannelDelete, async (channel) => {
     if (!channel.guild) return;
+    await recordDestructiveAction(channel.guild, 'channel-delete', `eliminación del canal ${channel.name || channel.id}`).catch(console.error);
     await alert(channel.guild, '⚠️ Canal eliminado',
       `Se eliminó el canal ${channel.name || channel.id}. Revisá el registro de auditoría para confirmar quién realizó la acción.`, 0xe04444
     ).catch(console.error);
   });
 
   client.on(Events.GuildRoleDelete, async (role) => {
+    await recordDestructiveAction(role.guild, 'role-delete', `eliminación del rol ${role.name}`).catch(console.error);
     await alert(role.guild, '⚠️ Rol eliminado',
       `Se eliminó el rol ${role.name} (${role.id}). Si no fue una acción autorizada, revisá los permisos del servidor.`, 0xe04444
     ).catch(console.error);
   });
 
   client.on(Events.GuildBanAdd, async (ban) => {
+    await recordDestructiveAction(ban.guild, 'member-ban', `ban de ${ban.user.tag}`).catch(console.error);
     await alert(ban.guild, '🔨 Usuario baneado',
       `Se baneó a ${ban.user.tag} (${ban.user.id}). Si se producen varios baneos seguidos, puede tratarse de una acción de riesgo.`, 0xe0a33a
     ).catch(console.error);
