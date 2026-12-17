@@ -96,6 +96,16 @@ const commands = [
     .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 
   new SlashCommandBuilder()
+    .setName('diagnostico')
+    .setDescription('Comprueba el estado, permisos y actividad de Alpha Bot')
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+
+  new SlashCommandBuilder()
+    .setName('seguridad')
+    .setDescription('Muestra el estado de seguridad y Anti-Raid')
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+
+  new SlashCommandBuilder()
     .setName('clear')
     .setDescription('Borra mensajes del canal (los de menos de 14 días)')
     .addIntegerOption((o) =>
