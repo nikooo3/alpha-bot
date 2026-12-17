@@ -165,7 +165,9 @@ function attachAlphaSystems(client) {
       const required = [
         ['Ver canales', PermissionFlagsBits.ViewChannel],
         ['Enviar mensajes', PermissionFlagsBits.SendMessages],
+        ['Insertar enlaces', PermissionFlagsBits.EmbedLinks],
         ['Gestionar mensajes', PermissionFlagsBits.ManageMessages],
+        ['Gestionar roles', PermissionFlagsBits.ManageRoles],
         ['Expulsar miembros', PermissionFlagsBits.KickMembers],
         ['Banear miembros', PermissionFlagsBits.BanMembers],
         ['Moderar miembros', PermissionFlagsBits.ModerateMembers],
