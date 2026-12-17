@@ -58,21 +58,51 @@ function attachAlphaSystems(client) {
       try {
         const guild = c.guilds.cache.get(process.env.GUILD_ID);
         if (!guild) return;
-        await guild.members.fetch({ withPresences: true });
-        const online = guild.members.cache.filter(
-          (member) => !member.user.bot && member.presence && member.presence.status !== 'offline'
-        ).size;
+
+        // Reutiliza el enlace permanente del servidor; si no existe, crea uno sin caducidad ni límite de usos.
+        let inviteUrl = guild.vanityURLCode
+          ? `https://discord.gg/${guild.vanityURLCode}`
+          : null;
+
+        if (!inviteUrl) {
+          const me = guild.members.me || await guild.members.fetchMe();
+          const inviteChannel = guild.systemChannel?.type === 0 &&
+            guild.systemChannel.permissionsFor(me)?.has(PermissionFlagsBits.CreateInstantInvite)
+            ? guild.systemChannel
+            : guild.channels.cache.find((channel) =>
+                channel.type === 0 &&
+                channel.permissionsFor(me)?.has(PermissionFlagsBits.CreateInstantInvite)
+              );
+
+          if (inviteChannel) {
+            const invite = await inviteChannel.createInvite({
+              maxAge: 0,
+              maxUses: 0,
+              unique: false,
+              reason: 'Enlace permanente para la actividad de Alpha Bot',
+            });
+            inviteUrl = invite.url;
+          }
+        }
+
+        const inviteLabel = inviteUrl
+          ? `Entrá: ${inviteUrl.replace('https://', '')}`
+          : 'Invitaciones: revisá el perfil del servidor';
+
         c.user.setPresence({
           activities: [{
-            name: `Alpha Hub • ${online}/${guild.memberCount} activos`,
-            type: ActivityType.Watching,
+            name: 'Servidor Alpha Hub',
+            type: ActivityType.Playing,
+            state: inviteLabel,
           }],
           status: 'online',
         });
       } catch (error) {
         console.error('[ALPHA ACTIVITY] No se pudo actualizar la actividad:', error.message);
+        c.user.setActivity('Servidor Alpha Hub', { type: ActivityType.Playing });
       }
     };
+
     await updatePresence();
     const interval = setInterval(updatePresence, configNumber('ACTIVITY_UPDATE_SECONDS', 120, 30, 3600) * 1000);
     interval.unref?.();
