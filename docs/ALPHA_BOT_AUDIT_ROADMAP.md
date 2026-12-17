@@ -126,3 +126,56 @@ No migrar todo de golpe: extraer módulos uno por uno y mantener compatibilidad.
 - Discord API — Auto Moderation: https://github.com/discord/discord-api-docs/blob/main/developers/resources/auto-moderation.mdx
 
 Este documento es una auditoría inicial del código accesible y una hoja de ruta. No afirma haber probado el bot conectado a un servidor real.
+
+
+## Investigación comparativa de interfaces y administración
+
+Se revisaron referencias públicas de Dyno y Carl-bot, además de la documentación oficial de Discord.
+
+### Patrones que sí conviene adoptar
+
+- **Dashboard modular:** organizar por módulos (Seguridad, Moderación, AutoMod, Registros, Diagnóstico) con estado visible y configuración por servidor. Dyno estructura sus módulos y permite activarlos/configurarlos por separado.
+- **Historial auditable:** registrar quién cambió una configuración, cuándo y qué cambió; separar eventos de configuración, acciones de moderación y alertas AutoMod. Dyno documenta estos tipos de registros.
+- **Casos de moderación:** identificador de caso, actor, usuario afectado, acción, motivo, duración y estado. Facilita revisar decisiones y evita que las sanciones queden como mensajes sueltos.
+- **Reglas AutoMod granulares:** cada regla debería poder definir severidad, canales incluidos/excluidos, roles exentos, límite/ventana, acción y canal de alerta. Carl-bot y Dyno ofrecen este patrón con whitelists/ignored roles/channels.
+- **Logs sin saturación:** dividir categorías por destino y evitar duplicados; priorizar alertas importantes y permitir paginación/búsqueda.
+- **Diseño mobile-first:** panel legible desde teléfono, navegación lateral plegable, tarjetas de estado y confirmaciones claras; las acciones sensibles no deben depender de hover ni de controles pequeños.
+
+### Patrones que no conviene copiar sin adaptar
+
+- Ban/mute instantáneo ante una sola señal: eleva falsos positivos.
+- Recopilar y retener indiscriminadamente el contenido completo de todos los mensajes.
+- Añadir docenas de módulos ajenos al objetivo de Alpha Hub.
+- Dar permisos Administrator al bot por comodidad.
+- Tratar métricas de usuarios activos como exactas cuando dependen de intents y presencia disponible.
+
+### Interfaz sugerida para Alpha Control
+
+1. **Inicio:** estado del bot, latencia, miembros totales, activos aproximados, alertas recientes y salud por módulo.
+2. **Seguridad:** nivel actual, eventos correlacionados, modo observación/activo y explicación de cada señal.
+3. **AutoMod:** reglas en tarjetas editables con interruptor, umbral, excepciones y vista previa.
+4. **Moderación:** casos, historial por usuario y acciones con confirmación.
+5. **Registros:** filtros por tipo, actor, usuario y fecha; paginación.
+6. **Diagnóstico:** checklist de intents, permisos por canal, almacenamiento y errores recientes.
+7. **Configuración:** permisos de staff, canales de registro y retención de datos.
+
+### Seguridad del panel
+
+La autenticación debe usar OAuth2 de Discord con scopes mínimos; el servidor valida el acceso del usuario al servidor y sus permisos actuales antes de cada cambio. El parámetro `state` debe vincular el flujo y mitigar CSRF. El token del bot y el client secret permanecen exclusivamente en el backend. Toda acción administrativa queda registrada.
+
+### Referencias comparativas
+
+- Dyno — módulos: https://docs.dyno.gg/en/modules
+- Dyno — logs del dashboard: https://docs.dyno.gg/en/dashboard/logs
+- Dyno — moderación: https://docs.dyno.gg/modules/moderation
+- Dyno — AutoMod: https://docs.dyno.gg/modules/automod
+- Carl-bot — dashboard y módulos: https://carl.gg/about
+- Discord — OAuth2 y permisos: https://github.com/discord/discord-api-docs/blob/main/developers/platform/oauth2-and-permissions.mdx
+- Discord — OAuth2, state y autorización: https://github.com/discord/discord-api-docs/blob/main/developers/topics/oauth2.mdx
+
+## Estado de validación de esta entrega
+
+- La auditoría está basada en los archivos del repositorio consultados.
+- El archivo `test/alpha-policy.test.js` ya existe en `main`; se inspeccionó y cubre casos base de Anti-Raid, AutoMod y cooldowns. No se presenta como un archivo nuevo de esta rama.
+- No se ejecutó el bot contra un servidor Discord real ni se ejecutaron localmente los scripts de npm desde esta sesión.
+- El PR solo agrega documentación de auditoría y hoja de ruta. No cambia lógica de producción.
