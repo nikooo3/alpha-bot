@@ -1,0 +1,58 @@
+# Alpha Bot
+
+Bot de Discord para Alpha Hub: bienvenida, verificación por botón, reaction roles, moderación, seguridad, Anti-Raid, AutoMod y diagnóstico.
+
+## Requisitos
+
+- Node.js 20 o superior (discord.js 14).
+- Una aplicación/bot creado en Discord Developer Portal.
+- Variables configuradas en `.env` a partir de `.env.example`.
+
+## Intents de Discord
+
+En **Developer Portal → Bot → Privileged Gateway Intents**, habilitá:
+- Server Members Intent
+- Presence Intent
+- Message Content Intent
+
+Son necesarios para bienvenida/miembros, presencia de usuarios activos y análisis de contenido de AutoMod. Si alguno falta, esas funciones pueden no funcionar correctamente.
+
+## Permisos del bot
+
+Invitalo con los permisos mínimos que necesite: View Channels, Send Messages, Embed Links, Manage Messages, Manage Roles, Kick Members, Ban Members, Moderate Members y View Audit Log. La jerarquía de roles de Discord sigue aplicando: el rol del bot debe estar por encima de los roles que administra.
+
+## Configuración
+
+Copiá `.env.example` a `.env` y completá:
+- `TOKEN`, `GUILD_ID`, `WELCOME_CHANNEL_ID`, `MEMBER_ROLE_ID`.
+- `SECURITY_LOG_CHANNEL_ID` para alertas. Si queda vacío, se intenta usar el canal del sistema.
+- `ANTI_RAID_THRESHOLD`: cantidad de entradas humanas en 60 segundos que genera alerta (no banea).
+- `AUTOMOD_MENTION_LIMIT`, `AUTOMOD_SPAM_LIMIT`, `AUTOMOD_BLOCKED_TERMS`.
+- `ACTIVITY_UPDATE_SECONDS`: intervalo de actualización de la presencia.
+
+Nunca publiques el archivo `.env` ni compartas el token.
+
+## Comandos
+
+- `/setup-reglas`, `/reaccion-rol`, `/quitar-reaccion-rol`
+- `/kick`, `/ban`, `/timeout`, `/clear`
+- `/diagnostico`, `/seguridad`
+
+## Validación local
+
+```bash
+npm ci
+npm run check
+npm test
+npm start
+```
+
+Las pruebas automatizadas simulan las reglas de Anti-Raid y AutoMod sin conectarse a Discord. La prueba real de permisos, intents, presencia y acciones requiere ejecutar el bot en un servidor de prueba.
+
+## Seguridad y límites deliberados
+
+- Anti-Raid alerta sobre una posible entrada masiva; no ejecuta baneos masivos.
+- AutoMod puede borrar spam, exceso de menciones, invitaciones y términos configurados.
+- El personal con Administrator o Manage Messages queda exento de AutoMod.
+- Las acciones de moderación respetan jerarquía de roles y protegen al dueño del servidor y al propio moderador.
+- Las alertas dependen de que el bot tenga acceso y permisos en el canal configurado.
