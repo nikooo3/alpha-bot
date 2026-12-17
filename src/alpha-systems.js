@@ -214,6 +214,7 @@ function attachAlphaSystems(client) {
           '**Alpha Sentinel — estado**',
           `• Anti-Raid: activo (umbral: ${configNumber('ANTI_RAID_THRESHOLD', DEFAULT_RAID_THRESHOLD, 3, 50)} entradas en 60 segundos).`,
           '• AutoModeración: spam, menciones excesivas, invitaciones y términos configurados.',
+          `• Alpha AI Guard: ${process.env.AI_GUARD_ENABLED === 'true' && process.env.OPENAI_API_KEY ? 'activo (visión + texto)' : 'inactivo (requiere AI_GUARD_ENABLED=true y OPENAI_API_KEY)'}.`,
           '• Acciones automáticas: eliminación de mensajes detectados; sin baneos automáticos.',
           `• Canal de alertas: ${getSecurityChannel(interaction.guild) ? 'disponible' : 'no configurado'}.`,
         ].join('\n'),
