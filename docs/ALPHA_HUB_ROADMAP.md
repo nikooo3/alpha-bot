@@ -64,13 +64,12 @@ Este documento consolida la auditoría técnica y la investigación comparativa 
 - Tokens y secretos solo en backend; nunca en el navegador.
 - El puente de Alpha Bot no debe activarse hasta que el backend de Alpha Control tenga endpoints autenticados, validación, idempotencia y persistencia.
 
-## P3 — Inteligencia asistida
+## P3 — Detección local ampliada
 
-- Empezar por reglas y señales explicables.
-- IA opcional solo para priorizar casos ambiguos y resumir contexto.
-- Nunca permitir que la IA sancione por sí sola.
-- Revisión humana, umbral de confianza, registro de decisión y opción de desactivación.
-- Medir falsos positivos antes de habilitar cualquier automatización.
+- Ampliar reglas explicables para phishing, suplantación, falsos sorteos y spam visual.
+- Correlacionar enlaces, frecuencia, cuentas nuevas y ráfagas de imágenes.
+- Añadir pruebas con ejemplos legítimos y maliciosos para reducir falsos positivos.
+- Mantener la detección local, sin API externa ni análisis automatizado de imágenes por servicios de terceros.
 
 ## Principios permanentes
 
