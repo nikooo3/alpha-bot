@@ -146,8 +146,8 @@ client.once(Events.ClientReady, async (c) => {
         .setColor(0x20b26b)
         .setTitle('✦ ALPHA HUB  /  ACCESO A LA COMUNIDAD')
         .setDescription(
-          '**Una comunidad, nuevas conexiones.**\\n' +
-          'Conversá, compartí tus intereses y encontrá tu lugar en Alpha Hub.\\n\\n' +
+          '**Una comunidad, nuevas conexiones.**\n' +
+          'Conversá, compartí tus intereses y encontrá tu lugar en Alpha Hub.\n\n' +
           '*Acceso abierto • Comunidad en línea • Tu próxima conexión empieza acá.*'
         )
         .setThumbnail(guild.iconURL({ size: 256 }))
@@ -233,7 +233,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
       const accessEmbed = new EmbedBuilder()
         .setColor(0x20b26b)
         .setTitle('✦ Tu acceso a Alpha Hub está listo')
-        .setDescription(`[**ENTRAR A ALPHA HUB**](${inviteUrl})\\n\\nTe esperamos dentro de la comunidad.`)
+        .setDescription(`[**ENTRAR A ALPHA HUB**](${inviteUrl})\n\nTe esperamos dentro de la comunidad.`)
         .setFooter({ text: 'ALPHA CORE  •  INVITACIÓN PERMANENTE' });
       return interaction.reply({ embeds: [accessEmbed], flags: MessageFlags.Ephemeral });
     }
