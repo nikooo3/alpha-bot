@@ -12,7 +12,7 @@ const {
 } = require('discord.js');
 
 const CATEGORY_ID = process.env.TICKETS_CATEGORY_ID || '1497809354743742604';
-const PANEL_CHANNEL_NAME = '🎫・abrir-ticket';
+const PANEL_CHANNEL_ID = process.env.TICKETS_PANEL_CHANNEL_ID || '1583016730660307045';
 const PANEL_TITLE = 'Soporte y feedback • Alpha Hub';
 const PANEL_EMOJI = '🎫';
 const CLOSE_BUTTON_ID = 'alpha_ticket_close';
@@ -45,43 +45,10 @@ function getStaffRoles(guild) {
 }
 
 async function ensurePanel(client, guild) {
-  const category = await guild.channels.fetch(CATEGORY_ID).catch(() => null);
-  if (!category || category.type !== ChannelType.GuildCategory) {
-    console.error('[ALPHA TICKETS] La categoría configurada no existe o no es una categoría:', CATEGORY_ID);
+  const channel = await guild.channels.fetch(PANEL_CHANNEL_ID).catch(() => null);
+  if (!channel || channel.type !== ChannelType.GuildText || channel.guildId !== guild.id) {
+    console.error('[ALPHA TICKETS] El canal de panel configurado no existe, no es de texto o no pertenece al servidor:', PANEL_CHANNEL_ID);
     return;
-  }
-
-  let channel = guild.channels.cache.find((item) =>
-    item.type === ChannelType.GuildText &&
-    item.parentId === category.id &&
-    item.name === PANEL_CHANNEL_NAME
-  );
-  if (!channel) {
-    channel = await guild.channels.create({
-      name: PANEL_CHANNEL_NAME,
-      type: ChannelType.GuildText,
-      parent: category.id,
-      topic: 'Panel oficial de soporte y feedback de Alpha Hub. Reacciona para abrir un ticket.',
-      permissionOverwrites: [
-        {
-          id: guild.id,
-          allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AddReactions],
-          deny: [PermissionFlagsBits.SendMessages, PermissionFlagsBits.CreatePublicThreads, PermissionFlagsBits.CreatePrivateThreads],
-        },
-        {
-          id: client.user.id,
-          allow: [
-            PermissionFlagsBits.ViewChannel,
-            PermissionFlagsBits.SendMessages,
-            PermissionFlagsBits.ReadMessageHistory,
-            PermissionFlagsBits.EmbedLinks,
-            PermissionFlagsBits.AddReactions,
-            PermissionFlagsBits.ManageMessages,
-            PermissionFlagsBits.ManageChannels,
-          ],
-        },
-      ],
-    });
   }
 
   // Refuerza los permisos del panel también si el canal ya existía.
@@ -139,7 +106,7 @@ async function ensurePanel(client, guild) {
   }
 
   panelMessageId = panel.id;
-  console.log('[ALPHA TICKETS] Panel disponible en #' + channel.name);
+  console.log('[ALPHA TICKETS] Panel publicado en el canal configurado #' + channel.name + ' (' + channel.id + ')');
 }
 
 async function createTicket(reaction, user) {
