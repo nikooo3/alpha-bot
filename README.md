@@ -34,6 +34,14 @@ Copiá `.env.example` a `.env` y completá:
 
 Nunca publiques el archivo `.env` ni compartas el token.
 
+## Integraciones externas
+
+Alpha Bot incluye un puente de eventos para n8n, Make, Zapier y webhooks propios. Estos servicios permiten conectar sus catálogos de aplicaciones: n8n (más de 3.300 nodos/integraciones), Make (más de 3.000 apps) y Zapier (más de 10.000 conexiones). La disponibilidad concreta depende del proveedor, del plan y de las credenciales que autorices allí; no significa que todas esas apps queden autenticadas automáticamente dentro del bot.
+
+Configurá las URLs privadas en el archivo local `.env`: `N8N_WEBHOOK_URL`, `MAKE_WEBHOOK_URL`, `ZAPIER_WEBHOOK_URL` o `ALPHA_CUSTOM_WEBHOOK_URL`. También podés añadir hasta 10 webhooks en `ALPHA_EXTRA_WEBHOOKS`. Se aceptan URLs HTTPS; HTTP solo para loopback local.
+
+Comandos de administración: `/integraciones estado`, `/integraciones catalogo` y `/integraciones probar`. Alpha emite eventos automáticos de entradas/salidas, apertura/cierre de tickets y alertas de Sentinel. Los payloads contienen metadatos permitidos, no el texto completo de conversaciones ni tokens. Guía: `docs/ALPHA_INTEGRATIONS.md`.
+
 ## Tickets de soporte y feedback
 
 Al iniciar, Alpha Bot publica el panel en el canal existente indicado por `TICKETS_PANEL_CHANNEL_ID` (por defecto, el canal de soporte de Alpha Hub). No crea un canal de panel nuevo. El panel incluye un botón verde **Abrir ticket** con icono 🎫, similar al botón de aceptación de reglas; los miembros pueden ver y pulsar el botón, pero no enviar mensajes en el canal. Cada reacción válida crea un canal privado para la persona, el dueño, el bot y los roles que tengan permisos de administración/moderación. Si ya hay un ticket abierto para esa persona, no se crea otro. El botón **Cerrar conversación** permite al usuario que abrió el ticket, al staff autorizado o al dueño cerrarlo; el bot avisa y elimina el canal a los 5 segundos. El bot necesita Manage Channels, View Channel, Send Messages, Embed Links, Read Message History.
@@ -42,7 +50,7 @@ Al iniciar, Alpha Bot publica el panel en el canal existente indicado por `TICKE
 
 - `/setup-reglas`, `/reaccion-rol`, `/quitar-reaccion-rol`
 - `/kick`, `/ban`, `/timeout`, `/clear`
-- `/diagnostico`, `/seguridad`, `/warn`, `/warnings`, `/historial`, `/case`, `/clear-warnings`, `/modstats`, `/botinfo`, `/estado`, `/config`
+- `/diagnostico`, `/seguridad`, `/warn`, `/warnings`, `/historial`, `/case`, `/clear-warnings`, `/modstats`, `/botinfo`, `/estado`, `/config`, `/integraciones`
 
 ## Validación local
 

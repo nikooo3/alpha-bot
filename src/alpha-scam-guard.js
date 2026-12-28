@@ -135,7 +135,19 @@ function attachScamGuard(client) {
         await message.delete();
         deleted = true;
       }
-      if (shouldAlert) await sendSecurityAlert(message.guild, message, detection, deleted);
+      if (shouldAlert) {
+        await sendSecurityAlert(message.guild, message, detection, deleted);
+        client.emit('alphaIntegrationEvent', 'alpha.security.scam_detected', {
+          guildId: message.guild.id,
+          userId: message.author.id,
+          username: message.author.username,
+          channelId: message.channel.id,
+          detectionType: detection.type,
+          reason: detection.reason,
+          messageUrl: message.url,
+          severity: 'review',
+        });
+      }
       console.warn('[ALPHA SCAM GUARD]', detection.type, 'usuario:', message.author.id);
     } catch (error) {
       console.error('[ALPHA SCAM GUARD] Error procesando mensaje:', error.message);

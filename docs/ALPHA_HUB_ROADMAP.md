@@ -23,6 +23,14 @@ Este documento consolida la auditoría técnica y la investigación comparativa 
 - Alertas preventivas Anti-Nuke ante ráfagas de eliminaciones de canales/roles y baneos; solo observación.
 - Alertas de cuentas muy recientes; señal informativa, nunca prueba automática de abuso.
 
+## Integraciones externas — implementado en esta fase
+
+- Centro de integraciones con comandos `/integraciones estado`, `/integraciones catalogo` y `/integraciones probar`.
+- Puentes webhook para n8n, Make, Zapier, endpoints propios y hasta 10 destinos adicionales.
+- Eventos automáticos para entradas/salidas, tickets y alertas de Alpha Sentinel.
+- URLs HTTPS, límites de destinos, timeout, bloqueo de redirecciones y lista permitida de campos; no se transmiten mensajes completos ni secretos.
+- Los catálogos de miles de apps pertenecen a los proveedores externos y requieren que el administrador autorice credenciales y configure los flujos.
+
 ## Siguiente fase P0 — fiabilidad
 
 - Completar pruebas unitarias para clasificación de mensajes, cooldowns y ventanas temporales.
